@@ -5,7 +5,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Dashboard · 2026 Redesign Preview</title>
+    <title>{% block title %}Dashboard{% endblock %} · 2026 Redesign Preview</title>
     <script>!function () { try { var t = localStorage.getItem("dash26-theme"), e = window.matchMedia("(prefers-color-scheme: dark)").matches; document.documentElement.setAttribute("data-theme", t || (e ? "dark" : "light")) } catch (t) { document.documentElement.setAttribute("data-theme", "light") } }()</script>
     <script defer="defer" src="{% static 'runtime.js' %}"></script>
     <script defer="defer" src="{% static 'vendor-fullcalendar.js' %}"></script>
@@ -15,7 +15,7 @@
     <link href="{% static 'style.css' %}" rel="stylesheet">
 </head>
 
-<body data-active="dashboard" data-crumbs="Workspace | Dashboard">
+<body data-active="{% block active_page %} dashboard {% endblock %}" data-crumbs="{% block crumbs %} Workspace | Dashboard {% endblock %}">
     <div class="shell">
         <div data-shell-sidebar></div>
         <div class="main">

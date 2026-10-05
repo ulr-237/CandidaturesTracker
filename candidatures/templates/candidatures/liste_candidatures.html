@@ -1,0 +1,73 @@
+<!-- candidatures/templates/candidatures/liste_candidatures.html -->
+{% extends "candidatures/base.html" %}
+
+{% block title %}Mes candidatures{% endblock %}
+{% block active_page %}candidatures{% endblock %}
+{% block crumbs %}Workspace | Candidatures{% endblock %}
+
+{% block content %}
+
+                <section class="hero">
+                    <div class="hero-text">
+                        <h1 class="hero-title">Liste des candidatures</h1>
+                        
+                    </div>
+                    <div class="hero-actions"><button class="btn btn--ghost"><svg viewBox="0 0 24 24">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <path d="M7 10l5 5 5-5" />
+                                <path d="M12 15V3" />
+                            </svg> Export CSV</button></div>
+                </section>
+                <div class="grid">
+                    <section class="col-12 card">
+                        <div class="card-head">
+                            <div class="card-title-wrap"><span class="eyebrow">Recherche d'alternance</span>
+                                <h2 class="card-title">Mes candidatures</h2>
+                            </div><span class="badge primary">{{ candidatures.count }} CANDIDATURE(S)</span>
+                        </div>
+                        <div class="table-scroll">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Entreprise</th>
+                                        <th>Poste</th>
+                                        <th>Type de contrat</th>
+                                        <th>Lien annonce</th>
+                                        <th>Date d'envoie</th>
+                                        <th style="text-align:right">Statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                {% for candidature in candidatures %}
+                                    <tr>
+                                        <td class="cell-name">{{ candidature.entreprise }}</td>
+                                        <td>{{ candidature.poste }}</td>
+                                        <td><span class="tag t-info">{{ candidature.get_type_contrat_display }}</span></td>
+                                        <td>
+                                            {% if candidature.lien_annonce %}
+                                                <a href="{{ candidature.lien_annonce }}" target="_blank" class="tag t-active">Voir l'annonce</a>
+                                            {% else %}
+                                                <span class="tag">—</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="cell-date">{{ candidature.date_envoie }}</td>
+                                        <td><span class="tag t-{{ candidature.get_statut_css_class }} ">{{ candidature.get_statut_display }}</span></td>
+                                    </tr>
+                                                {% empty %}
+                                    <tr>
+                                        <td colspan="6">Aucune candidature enregistrée pour le moment.</td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:center;padding-top:18px;margin-top:8px;border-top:1px solid var(--border-soft);font-size:12px;color:var(--t-muted)">
+                            <span>Voir <strong style="color:var(--t-base)">{{ candidatures.count }} candidature(s) au total</strong> </span> <a
+                                class="card-action" href="#">View all <svg viewBox="0 0 24 24">
+                                    <path d="M5 12h14M13 5l7 7-7 7" />
+                                </svg></a></div>
+                    </section>
+                </div>
+           
+{% endblock %}

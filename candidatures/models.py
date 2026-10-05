@@ -27,5 +27,17 @@ class Candidature(models.Model):
     note = models.TextField(blank=True, null=True)
     date_creation = models.DateTimeField(auto_now_add=True)
 
+
+
+    def get_statut_css_class(self):
+        correspondance = {
+            'envoyee': 'info',       # bleu — vient d'être envoyée
+            'relancee': 'old',        # jaune/orange — en attente, relancée
+            'entretien': 'info',      # bleu — en cours de process
+            'refusee': 'unavail',     # rouge — échec
+            'acceptee': 'active',     # vert — succès
+        }
+        return correspondance.get(self.statut, 'info')
+
     def __str__(self):
         return f"{self.poste} chez {self.entreprise}"
