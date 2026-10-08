@@ -5,10 +5,11 @@ from django.db import models
 class Candidature(models.Model):
     STATUT_CHOICES = [
         ('envoyee', 'Envoyée'),
-        ('relancee', 'Relanée'),
-        ('entretien', 'Entretien programé'),
+        ('relancee', 'Relancée'),
+        ('entretien', 'Entretien programmé'),
         ('refusee', 'Refusée'),
-        ('acceptée', 'Acceptée'),
+        ('acceptee', 'Acceptée'
+        ''),
     ]
 
     TYPE_CONTRAT = [

@@ -16,7 +16,7 @@
                                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                                 <path d="M7 10l5 5 5-5" />
                                 <path d="M12 15V3" />
-                            </svg> Export CSV</button></div>
+                            </svg> Filtre</button></div>
                 </section>
                 <div class="grid">
                     <section class="col-12 card">
@@ -51,7 +51,9 @@
                                             {% endif %}
                                         </td>
                                         <td class="cell-date">{{ candidature.date_envoie }}</td>
-                                        <td><span class="tag t-{{ candidature.get_statut_css_class }} ">{{ candidature.get_statut_display }}</span></td>
+                                        <td style="text-align:right">
+                                            <span class="tag t-{{ candidature.get_statut_css_class }}">{{ candidature.get_statut_display }}</span>
+                                        </td>
                                     </tr>
                                                 {% empty %}
                                     <tr>

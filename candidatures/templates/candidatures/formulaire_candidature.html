@@ -1,0 +1,77 @@
+{% extends "candidatures/base.html" %}
+
+{% block title %}Nouvelle candidature{% endblock %}
+{% block active_page %}candidatures{% endblock %}
+{% block crumbs %}Workspace | Candidatures | Nouvelle{% endblock %}
+
+{% block content %}
+<div class="grid">
+    <section class="col-12 card">
+        <div class="card-head">
+            <div class="card-title-wrap">
+                <span class="eyebrow">Recherche d'alternance</span>
+                <h2 class="card-title">Nouvelle candidature</h2>
+            </div>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label class="field-label" for="id_entreprise">Entreprise <span class="req">*</span></label>
+                    {{ form.entreprise }}
+                    {% if form.entreprise.errors %}<div class="field-error">{{ form.entreprise.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="field">
+                    <label class="field-label" for="id_poste">Poste <span class="req">*</span></label>
+                    {{ form.poste }}
+                    {% if form.poste.errors %}<div class="field-error">{{ form.poste.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="field">
+                    <label class="field-label" for="id_type_contrat">Type de contrat</label>
+                    {{ form.type_contrat }}
+                </div>
+
+                <div class="field">
+                    <label class="field-label" for="id_statut">Statut</label>
+                    {{ form.statut }}
+                </div>
+
+                <div class="field">
+                    <label class="field-label" for="id_date_envoie">Date d'envoi <span class="req">*</span></label>
+                    {{ form.date_envoie }}
+                    {% if form.date_envoie.errors %}<div class="field-error">{{ form.date_envoie.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="field">
+                    <label class="field-label" for="id_site_web">Site web de l'entreprise</label>
+                    {{ form.site_web }}
+                    {% if form.site_web.errors %}<div class="field-error">{{ form.site_web.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="field span-2">
+                    <label class="field-label" for="id_lien_annonce">Lien de l'annonce</label>
+                    {{ form.lien_annonce }}
+                    {% if form.lien_annonce.errors %}<div class="field-error">{{ form.lien_annonce.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="field span-2">
+                    <label class="field-label" for="id_note">Notes</label>
+                    {{ form.note }}
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <span class="spacer"></span>
+                <a href="{% url 'candidatures:liste_candidatures' %}" class="btn btn--ghost">Annuler</a>
+                <button type="submit" class="btn btn--primary">Enregistrer</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}
