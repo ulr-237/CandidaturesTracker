@@ -1,0 +1,32 @@
+{% extends "candidatures/base.html" %}
+
+{% block title %}Supprimer{% endblock %}
+{% block active_page %}candidatures{% endblock %}
+{% block crumbs %}Workspace | Candidatures | Supprimer{% endblock %}
+
+{% block content %}
+<div class="grid">
+    <section class="col-12 card">
+        <div class="card-head">
+            <div class="card-title-wrap">
+                <span class="eyebrow">Attention</span>
+                <h2 class="card-title">Supprimer cette candidature ?</h2>
+            </div>
+        </div>
+
+        <!-- {{ candidature }} affiche "Poste chez Entreprise" grâce à la méthode __str__ du modèle -->
+        <p>Tu vas supprimer <strong>{{ candidature }}</strong>. Cette action est définitive.</p>
+
+        <form method="post">
+            <!-- Jeton de sécurité obligatoire dans tout formulaire POST -->
+            {% csrf_token %}
+
+            <div class="form-actions">
+                <span class="spacer"></span>
+                <a href="{% url 'candidatures:liste_candidatures' %}" class="btn btn--ghost">Annuler</a>
+                <button type="submit" class="btn btn--danger">Oui, supprimer</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}
