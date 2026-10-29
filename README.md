@@ -1,35 +1,99 @@
-Je développe cette application web pour m’aider à suivre toutes mes candidatures d’alternance et d’emploi.
-L’idée est simple : avoir un espace clair, organisé et centralisé où je peux gérer mes envois, mes relances, mes entretiens et mes notes.
-C’est un outil personnel, mais aussi un excellent moyen pour moi d’apprendre et progresser en Django.
+Candidatures Tracker
 
-1. Ce que je veux faire avec l’application
+Application web de suivi de candidatures d'alternance et de stage. À terme, elle intégrera une assistance par IA pour rédiger des lettres de motivation et trouver des offres.
 
-- J’enregistre chaque candidature : entreprise, poste visé, date d’envoi, lien vers l’annonce, statut actuel.
+Projet personnel réalisé dans le cadre de mon apprentissage de Python, de Django, puis du développement full stack. Statut : en cours de développement.
 
-- Je mets à jour le statut au fur et à mesure (Envoyée → Relancée → Entretien → Acceptée / Refusée).
+Objectif
 
-- Je visualise toutes mes candidatures sous forme de liste ou de tableau, avec des filtres (statut, entreprise, date).
+Centraliser une recherche d'alternance ou de stage :
 
-- J’ajoute des notes pour garder une trace de mes échanges ou impressions (ex : “Entretien RH le 15/09, bon feeling, en attente de retour”).
+suivre chaque candidature (entreprise, poste, statut, dates, notes) ;
+ne plus oublier les relances ;
+à terme, générer des lettres de motivation à partir des compétences et formations de l'utilisateur et des compétences exigées par le poste ;
+à terme, rechercher des offres publiées via des sources officielles (La bonne alternance, France Travail).
+Interface
 
-Ce projet m’aide concrètement dans ma recherche, tout en me permettant de pratiquer les bases essentielles de Django : modèles, relations, formulaires, vues, templates et authentification.
+Les maquettes de l'interface ont été réalisées avec Google Stitch (HTML et Tailwind CSS). Elles couvrent les pages suivantes :
 
-2. Fonctionnalités prévues
-a.. Tableau de bord avec statistiques et relances automatiques
-Je prévois d’ajouter une page d’accueil qui affiche :
+connexion et inscription ;
+tableau de bord ;
+liste des candidatures et détail d'une candidature ;
+générateur de lettre de motivation et liste des lettres ;
+recherche d'offres.
 
-- le nombre total de candidatures,
+Ces maquettes servent de base visuelle : elles seront transformées en composants React et connectées à l'API du projet.
 
-- la répartition par statut (via Chart.js),
+L'interface actuellement visible dans le dépôt est une version intermédiaire, construite sur le template Adminator (Colorlib), qui sera remplacée.
 
-- le taux de réponse,
+État d'avancement
+ Projet Django et environnement virtuel
+ Modèle Candidature (statut, type de contrat, durée, localisation, mode de travail, source, description du poste, dates d'envoi et de relance)
+ Administration Django
+ CRUD complet avec templates Django : liste, création, modification, suppression avec confirmation
+ Maquettes de l'interface (Google Stitch)
+ Interface React + Tailwind CSS
+ API REST (Django REST Framework)
+ Authentification JWT, CORS, gestion centralisée des erreurs
+ Profil utilisateur (compétences, formations, expériences)
+ Tableau de bord (statistiques, relances)
+ Conteneurisation avec Docker
+ Intégration de l'IA (extraction des compétences d'une offre, génération de lettres)
+ Recherche d'offres (La bonne alternance, France Travail)
+ Déploiement cloud
+Stack technique
 
-- et une alerte automatique du type :
-“Tu n’as pas eu de nouvelles de [Entreprise X] depuis 10 jours, pense à relancer.”
+Actuelle
 
+Python, Django
+SQLite
+HTML, CSS (template Adminator, temporaire)
 
-b.. Extraction automatique d’informations depuis une offre d’emploi
-Je veux intégrer un champ où je colle le texte d’une annonce (LinkedIn, Indeed…).
-L’application détectera automatiquement certains éléments (entreprise, intitulé du poste) pour pré-remplir le formulaire.
+Prévue
 
-C’est une fonctionnalité plus avancée que j’ajouterai une fois les fondations terminées.
+Django REST Framework, authentification JWT
+React, Tailwind CSS
+Docker, PostgreSQL
+Déploiement sur un service cloud (AWS ou GCP)
+API d'IA pour la génération de texte
+API La bonne alternance et France Travail pour les offres
+Installation (version actuelle)
+
+Prérequis : Python 3 et Git.
+
+bash
+# Récupérer le projet
+git clone <url-du-depot>
+cd <nom-du-dossier>
+
+# Créer et activer l'environnement virtuel
+python -m venv env
+source env/bin/activate        # Linux / macOS
+env\Scripts\activate           # Windows
+
+# Installer les dépendances
+pip install -r requirements.txt
+
+# Créer la base de données
+python manage.py migrate
+
+# Créer un compte administrateur
+python manage.py createsuperuser
+
+# Lancer le serveur
+python manage.py runserver
+
+L'application est ensuite disponible sur http://127.0.0.1:8000/ et l'administration sur http://127.0.0.1:8000/admin/.
+
+Structure du projet
+candidaturesTracker/    configuration du projet Django
+candidatures/           application principale
+├── models.py           modèle Candidature
+├── forms.py            formulaire de création et de modification
+├── views.py            vues : liste, création, modification, suppression
+├── urls.py             routes de l'application
+├── templates/          pages HTML
+└── statics/            fichiers CSS et JavaScript
+Auteur
+
+Ulrich Fedjo — LinkedIn

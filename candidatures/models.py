@@ -4,12 +4,12 @@ from django.db import models
 
 class Candidature(models.Model):
     STATUT_CHOICES = [
+        ('a_envoyer', 'À envoyer'),
         ('envoyee', 'Envoyée'),
         ('relancee', 'Relancée'),
         ('entretien', 'Entretien programmé'),
         ('refusee', 'Refusée'),
-        ('acceptee', 'Acceptée'
-        ''),
+        ('acceptee', 'Acceptée'),
     ]
 
     TYPE_CONTRAT = [
@@ -18,12 +18,25 @@ class Candidature(models.Model):
         ('non_precise', 'Non précisé')
     ]
 
+    MODE_TRAVAIL = [
+    ('sur_site', 'Sur site'),
+    ('hybride', 'Hybride'),
+    ('teletravail', 'Télétravail'),
+    ('non_precise', 'Non précisé'),
+]
+
     entreprise = models.CharField(max_length=100)
     poste = models.CharField(max_length=150)
     type_contrat = models.CharField(max_length=20, choices=TYPE_CONTRAT, default='non_precise')
+    duree = models.CharField(max_length=50, blank=True)
+    localisation = models.CharField(max_length=100, blank=True)
+    mode_travail = models.CharField(max_length=20, choices=MODE_TRAVAIL, default='non_precise')
+    source = models.CharField(max_length=100, blank=True)
     lien_annonce = models.URLField(blank=True, null=True)
     site_web = models.URLField(blank=True, null=True)
-    date_envoie = models.DateField()
+    description_poste = models.TextField(blank=True)
+    date_envoie = models.DateField(blank=True, null=True)
+    date_relance = models.DateField(blank=True, null=True)
     statut = models.CharField(max_length=20, choices=STATUT_CHOICES, default='envoyee')
     note = models.TextField(blank=True, null=True)
     date_creation = models.DateTimeField(auto_now_add=True)
