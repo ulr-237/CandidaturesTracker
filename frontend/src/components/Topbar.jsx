@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 
-export default function Topbar({ onOpenMenu, dark, onToggleTheme }) {
+export default function Topbar({ sidebarOpen, onToggleMenu, dark, onToggleTheme }) {
   // État local : le menu de l'utilisateur est-il ouvert ou fermé ?
   const [menuOuvert, setMenuOuvert] = useState(false)
   // Référence vers le bloc du menu, pour savoir si un clic a eu lieu à l'intérieur ou à l'extérieur
@@ -23,12 +23,18 @@ export default function Topbar({ onOpenMenu, dark, onToggleTheme }) {
   const lienMenu = 'flex items-center gap-2.5 px-4 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/60 hover:text-blue-600 dark:hover:text-blue-400 transition-colors'
 
   return (
-    <header className="fixed top-0 right-0 left-0 lg:left-64 h-16 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 z-30 flex items-center justify-between px-4 lg:px-6">
+    // Le bandeau ne laisse de la place au menu (lg:left-64) que si le menu est ouvert
+    <header
+      className={`fixed top-0 right-0 left-0 ${
+        sidebarOpen ? 'lg:left-64' : ''
+      } h-16 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 z-30 flex items-center justify-between px-4 lg:px-6 transition-[left] duration-300`}
+    >
       <div className="flex items-center gap-3 flex-1">
-        {/* Bouton hamburger : visible uniquement sur mobile */}
-        <button className={`lg:hidden ${boutonIcone}`} onClick={onOpenMenu} title="Ouvrir le menu">
+        {/* Bouton hamburger : toujours visible, il ouvre ou ferme le menu */}
+        <button className={boutonIcone} onClick={onToggleMenu} title="Ouvrir ou fermer le menu">
           <span className="material-symbols-outlined text-[22px]">menu</span>
         </button>
+
         <div className="relative max-w-md w-full hidden sm:block">
           <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">
             search
