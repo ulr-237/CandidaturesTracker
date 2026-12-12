@@ -1,62 +1,91 @@
-// useState est l'outil de React pour "mémoriser" une valeur qui peut changer
-import { useState } from 'react'
-// Link est un lien qui change de page sans recharger le site
+// useState mémorise une valeur. useEffect exécute du code à un moment précis
+// (ici : au moment où la page s'ouvre)
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { candidatures, CONTRATS, MODES, aRelancer } from '../data/candidatures'
+// On n'importe plus "candidatures" : les données viennent maintenant de Django
+import { CONTRATS, MODES, aRelancer } from '../data/candidatures'
+// NOUVEAU : la fonction qui va chercher les candidatures chez Django
+import { listerCandidatures } from '../api/candidatures'
 import StatutBadge from '../components/StatutBadge'
 import CarteStat from '../components/CarteStat'
 
+// Transforme "2026-10-12" en "12 oct. 2026". S'il n'y a pas de date, affiche un tiret.
 function formaterDate(iso) {
   if (iso === null) {
     return '—'
   }
-  const date = new Date(iso) 
+  const date = new Date(iso) // transforme le texte en vraie date
+  // toLocaleDateString met la date en forme selon la langue ('fr-FR' = français)
   return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-// Compte combien de candidatures ont un statut donné
-function compter(statut) {
-  let total = 0 // "let" car la valeur va changer
-  for (const c of candidatures) {
-    if (c.statut === statut) {
-      total = total + 1
-    }
-  }
-  return total
-}
-
-// Compte les candidatures à relancer (en utilisant la fonction aRelancer du fichier 1)
-function compterARelancer() {
-  let total = 0
-  for (const c of candidatures) {
-    if (aRelancer(c)) {
-      total = total + 1
-    }
-  }
-  return total
-}
-
-// Les classes communes aux listes déroulantes (on les écrit une fois pour les réutiliser)
+// Les classes communes aux listes déroulantes (écrites une fois, réutilisées deux fois)
 const styleChamp =
   'h-10 pl-3 pr-8 rounded-lg bg-slate-100 dark:bg-[#1e293b] text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700/70 text-label-md cursor-pointer'
 
 export default function Candidatures() {
   // ============ ZONE 1 : LA MÉMOIRE DE LA PAGE ============
-  // useState('') crée une variable "recherche" qui vaut '' (vide) au départ,
-  // et une fonction "setRecherche" pour la changer.
-  // Quand on appelle setRecherche(...), React réaffiche la page avec la nouvelle valeur.
+  // NOUVEAU : la liste reçue de Django. Elle est vide ( [] ) au départ.
+  const [candidatures, setCandidatures] = useState([])
+  // NOUVEAU : true tant qu'on attend la réponse de Django
+  const [chargement, setChargement] = useState(true)
+  // NOUVEAU : le message d'erreur à afficher en cas de problème (vide au départ)
+  const [erreur, setErreur] = useState('')
+
+  // Ce que l'utilisateur a tapé ou choisi dans la barre de filtres
   const [recherche, setRecherche] = useState('')
   const [filtreStatut, setFiltreStatut] = useState('tous')
   const [filtreContrat, setFiltreContrat] = useState('tous')
 
+  // NOUVEAU : useEffect exécute son contenu quand la page s'affiche.
+  // Le [] à la fin veut dire : "une seule fois, à l'ouverture de la page".
+  useEffect(() => {
+    // On crée une petite fonction "charger", appelée juste en dessous
+    async function charger() {
+      // try / catch / finally : comme try / except / finally en Python
+      try {
+        // On demande les candidatures à Django et on attend la réponse
+        const donnees = await listerCandidatures()
+        // On range la réponse dans la mémoire : la page se réaffiche avec les données
+        setCandidatures(donnees)
+      } catch (e) {
+        // Si quelque chose a échoué (Django éteint par exemple), on mémorise un message
+        setErreur('Impossible de joindre le serveur. Django est-il lancé ?')
+      } finally {
+        // finally s'exécute dans tous les cas : le chargement est terminé
+        setChargement(false)
+      }
+    }
+    charger()
+  }, [])
+
+  // Ces deux fonctions sont maintenant DANS la page : elles lisent la liste "candidatures" mémorisée
+  function compter(statut) {
+    let total = 0
+    for (const c of candidatures) {
+      if (c.statut === statut) {
+        total = total + 1
+      }
+    }
+    return total
+  }
+
+  function compterARelancer() {
+    let total = 0
+    for (const c of candidatures) {
+      if (aRelancer(c)) {
+        total = total + 1
+      }
+    }
+    return total
+  }
+
   // ============ ZONE 2 : CHOISIR LES CANDIDATURES À AFFICHER ============
   // On passe tout en minuscules pour que la recherche ignore majuscules et minuscules
   const texte = recherche.toLowerCase()
-
   // Liste vide qu'on va remplir (comme visibles = [] en Python)
   const visibles = []
 
-  // On regarde chaque candidature, et on ne garde que celles qui passent les 3 tests
   for (const c of candidatures) {
     // Test 1 : la recherche. On colle entreprise + poste + lieu dans un seul texte
     // et on regarde si le texte tapé s'y trouve (.includes ~ "in" en Python)
@@ -94,7 +123,6 @@ export default function Candidatures() {
             Retrouve et organise toutes tes démarches au même endroit.
           </p>
         </div>
-        {/* Ce lien mène vers la future page de création */}
         <Link
           to="/candidatures/nouvelle"
           className="h-10 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-label-lg flex items-center gap-2 self-start md:self-auto"
@@ -105,9 +133,9 @@ export default function Candidatures() {
       </div>
 
       {/* ----- Les 6 cartes de statistiques ----- */}
-      {/* grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 : 2 colonnes sur mobile, 3 sur écran moyen, 6 sur grand écran */}
+      {/* 2 colonnes sur mobile, 3 sur écran moyen, 6 sur grand écran */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
-        {/* Avec "..." on donne un texte. Avec {...} on donne une valeur JavaScript (un nombre, un appel de fonction) */}
+        {/* Avec "..." on donne un texte. Avec {...} on donne une valeur JavaScript */}
         <CarteStat titre="Total" valeur={candidatures.length} unite="postes" icone="layers" couleur="text-slate-500 dark:text-slate-400" />
         <CarteStat titre="Envoyées" valeur={compter('envoyee')} unite="en attente" icone="send" couleur="text-blue-600 dark:text-blue-400" />
         <CarteStat titre="À relancer" valeur={compterARelancer()} unite="à faire" icone="alarm_on" couleur="text-orange-600 dark:text-orange-400" />
@@ -119,14 +147,13 @@ export default function Candidatures() {
       {/* ----- Barre de recherche et filtres ----- */}
       <div className="bg-white dark:bg-[#161e2e] border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm mb-6">
         <div className="flex flex-col lg:flex-row gap-3">
-          {/* Champ de recherche */}
           <div className="relative flex-1">
             <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">
               search
             </span>
             {/* value={recherche} : le champ affiche toujours la valeur mémorisée.
                 onChange : à chaque lettre tapée, e.target.value contient le texte saisi
-                et on le range dans la mémoire avec setRecherche. La page se met alors à jour. */}
+                et on le range dans la mémoire avec setRecherche. */}
             <input
               type="search"
               value={recherche}
@@ -136,9 +163,7 @@ export default function Candidatures() {
             />
           </div>
 
-          {/* Listes déroulantes : même principe que le champ de recherche.
-              (e) => setFiltreStatut(e.target.value) se lit : "quand le choix change,
-              mémorise la valeur choisie". Chaque <option value="..."> contient un code. */}
+          {/* Même principe pour les listes : chaque <option value="..."> porte un code mémorisé */}
           <select className={styleChamp} value={filtreStatut} onChange={(e) => setFiltreStatut(e.target.value)}>
             <option value="tous">Tous les statuts</option>
             <option value="a_envoyer">À envoyer</option>
@@ -160,16 +185,28 @@ export default function Candidatures() {
 
       {/* ----- Résultats ----- */}
       <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden">
-        {/* "condition && (...)" : si la condition est vraie, ce qui suit s'affiche, sinon rien.
-            C'est l'équivalent de {% if %} dans les templates Django. */}
-        {visibles.length === 0 && (
+        {/* NOUVEAU : pendant qu'on attend la réponse de Django */}
+        {chargement && (
+          <div className="p-10 text-center text-slate-500 dark:text-slate-400 text-body-md">
+            Chargement des candidatures...
+          </div>
+        )}
+
+        {/* NOUVEAU : si la requête a échoué, on affiche le message d'erreur mémorisé */}
+        {erreur && (
+          <div className="p-10 text-center text-rose-600 dark:text-rose-400 text-body-md">{erreur}</div>
+        )}
+
+        {/* MODIFIÉ : le "!" veut dire "non". On affiche "Aucune candidature" seulement si on
+            n'est PAS en chargement, s'il n'y a PAS d'erreur, et si la liste est vide */}
+        {!chargement && !erreur && visibles.length === 0 && (
           <div className="p-10 text-center text-slate-500 dark:text-slate-400 text-body-md">
             Aucune candidature ne correspond à ta recherche.
           </div>
         )}
 
         {visibles.length > 0 && (
-          // overflow-x-auto : si le tableau est trop large (mobile), on peut le faire défiler sur le côté
+          // overflow-x-auto : si le tableau est trop large (mobile), on peut le faire défiler
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -184,12 +221,10 @@ export default function Candidatures() {
                 </tr>
               </thead>
               <tbody className="text-body-md divide-y divide-slate-100 dark:divide-slate-800 text-slate-900 dark:text-slate-100">
-                {/* .map() répète un bloc pour chaque élément de la liste.
-                    Ici : "pour chaque candidature c de la liste visibles, crée une ligne <tr>".
-                    C'est l'équivalent de {% for %} dans Django. */}
+                {/* .map() répète un bloc pour chaque élément de la liste :
+                    "pour chaque candidature c de visibles, crée une ligne <tr>" (comme {% for %} en Django) */}
                 {visibles.map((c) => {
-                  // Par défaut, la date de relance est en gris. Si la candidature est à relancer,
-                  // on la met en orange et en gras pour attirer l'œil.
+                  // Date de relance en gris par défaut, en orange et en gras si la candidature est à relancer
                   let styleRelance = 'text-slate-600 dark:text-slate-400'
                   if (aRelancer(c)) {
                     styleRelance = 'font-semibold text-orange-600 dark:text-orange-400'
@@ -200,7 +235,7 @@ export default function Candidatures() {
                     <tr key={c.id} className="h-16 hover:bg-slate-50 dark:hover:bg-[#161e2e]">
                       <td className="px-4">
                         <div className="flex items-center gap-3">
-                          {/* Carré avec les 2 premières lettres de l'entreprise (comme entreprise[:2] en Python) */}
+                          {/* Les 2 premières lettres de l'entreprise (comme entreprise[:2] en Python) */}
                           <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-xs uppercase">
                             {c.entreprise.slice(0, 2)}
                           </div>
@@ -222,7 +257,6 @@ export default function Candidatures() {
                       <td className="px-4 text-body-sm text-slate-600 dark:text-slate-400">{formaterDate(c.date_envoie)}</td>
                       <td className={`px-4 text-body-sm ${styleRelance}`}>{formaterDate(c.date_relance)}</td>
                       <td className="px-4">
-                        {/* On donne le statut de la candidature à notre composant pastille */}
                         <StatutBadge statut={c.statut} />
                       </td>
                     </tr>
