@@ -1,4 +1,5 @@
 import { Routes, Route } from 'react-router-dom'
+import FormulaireCandidature from './pages/FormulaireCandidature'
 import Layout from './components/Layout'
 // NOUVEAU : on importe la page qu'on vient de créer
 import Candidatures from './pages/Candidatures'
@@ -18,7 +19,9 @@ export default function App() {
         {/* NOUVEAU : la vraie page remplace la page provisoire */}
         <Route path="/candidatures" element={<Candidatures />} />
         {/* NOUVEAU : deux pages provisoires pour que les liens de la page fonctionnent */}
-        <Route path="/candidatures/nouvelle" element={<Page titre="Nouvelle candidature" />} />
+        {/* NOUVEAU : le même formulaire pour créer et pour modifier */}
+        <Route path="/candidatures/nouvelle" element={<FormulaireCandidature />} />
+        <Route path="/candidatures/:id/modifier" element={<FormulaireCandidature />} />
         {/* ":id" est une partie variable : /candidatures/3 et /candidatures/7 mènent ici */}
         <Route path="/candidatures/:id" element={<Page titre="Détail d'une candidature" />} />
 

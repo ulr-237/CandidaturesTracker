@@ -4,8 +4,9 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 // On n'importe plus "candidatures" : les données viennent maintenant de Django
 import { CONTRATS, MODES, aRelancer } from '../data/candidatures'
-// NOUVEAU : la fonction qui va chercher les candidatures chez Django
-import { listerCandidatures } from '../api/candidatures'
+// On importe maintenant DEUX fonctions du fichier api/candidatures.js :
+// celle qui liste, et celle qui supprime
+import { listerCandidatures, supprimerCandidature } from '../api/candidatures'
 import StatutBadge from '../components/StatutBadge'
 import CarteStat from '../components/CarteStat'
 
@@ -78,6 +79,33 @@ export default function Candidatures() {
       }
     }
     return total
+  }
+
+    // Appelée quand on clique sur la corbeille de la candidature "c"
+  async function supprimer(c) {
+    // window.confirm ouvre une petite fenêtre "OK / Annuler" et renvoie true si on clique sur OK
+    const confirme = window.confirm(`Supprimer « ${c.poste} » chez ${c.entreprise} ?`)
+    if (!confirme) {
+      return // l'utilisateur a annulé : on arrête la fonction ici
+    }
+
+    try {
+      // On demande à Django de supprimer la candidature
+      await supprimerCandidature(c.id)
+      // Puis on la retire de la liste affichée : on reconstruit la liste sans elle
+      const restantes = []
+      for (const autre of candidatures) {
+        if (autre.id !== c.id) {
+          restantes.push(autre)
+        }
+      }
+      setCandidatures(restantes)
+      } catch (err) {
+      // console.error écrit l'erreur dans la console du navigateur (touche F12)
+      console.error(err)
+      // err.message contient le texte de l'erreur, avec le code ajouté ci-dessus
+      alert('La suppression a échoué : ' + err.message)
+    }
   }
 
   // ============ ZONE 2 : CHOISIR LES CANDIDATURES À AFFICHER ============
@@ -218,6 +246,7 @@ export default function Candidatures() {
                   <th className="px-4 py-2">Date d'envoi</th>
                   <th className="px-4 py-2">Prochaine relance</th>
                   <th className="px-4 py-2">Statut</th>
+                  <th className="px-4 py-2">Actions</th>
                 </tr>
               </thead>
               <tbody className="text-body-md divide-y divide-slate-100 dark:divide-slate-800 text-slate-900 dark:text-slate-100">
@@ -240,6 +269,27 @@ export default function Candidatures() {
                             {c.entreprise.slice(0, 2)}
                           </div>
                           <span className="font-semibold">{c.entreprise}</span>
+                        </div>
+                      </td>
+                                            <td className="px-4">
+                        <div className="flex items-center gap-1">
+                          {/* Crayon : mène au formulaire de modification de CETTE candidature */}
+                          <Link
+                            to={`/candidatures/${c.id}/modifier`}
+                            title="Modifier"
+                            className="p-2 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-slate-100 dark:hover:bg-slate-800"
+                          >
+                            <span className="material-symbols-outlined text-[20px]">edit</span>
+                          </Link>
+                          {/* () => supprimer(c) : une fonction qui n'est exécutée qu'AU CLIC.
+                              Écrire onClick={supprimer(c)} la lancerait dès l'affichage de la page ! */}
+                          <button
+                            onClick={() => supprimer(c)}
+                            title="Supprimer"
+                            className="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800"
+                          >
+                            <span className="material-symbols-outlined text-[20px]">delete</span>
+                          </button>
                         </div>
                       </td>
                       <td className="px-4">
