@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 # Create your models here.
@@ -40,6 +41,18 @@ class Candidature(models.Model):
     statut = models.CharField(max_length=20, choices=STATUT_CHOICES, default='envoyee')
     note = models.TextField(blank=True, null=True)
     date_creation = models.DateTimeField(auto_now_add=True)
+
+    
+    # Le propriétaire de la candidature. settings.AUTH_USER_MODEL désigne le modèle des
+    # utilisateurs de Django (celui de l'admin). null=True : les candidatures déjà
+    # créées n'ont pas encore de propriétaire, on leur en donnera un juste après.
+    utilisateur = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='candidatures',
+        null=True,
+        blank=True,
+    )
 
 
 
