@@ -1,4 +1,5 @@
 import { NavLink, Link } from 'react-router-dom'
+import { supprimerTokens } from '../api/auth'
 
 // Les liens du menu. Pour en ajouter un, on ajoute simplement une ligne ici
 const liens = [
@@ -102,7 +103,10 @@ export default function Sidebar({ open, onClose, onNavigate }) {
             </Link>
             <Link
               to="/connexion"
-              onClick={onNavigate}
+              onClick={() => {
+                supprimerTokens() // on efface les jetons : la personne est déconnectée
+                onNavigate()
+              }}
               className="hover:text-red-600 dark:hover:text-red-400 flex items-center gap-1"
             >
               <span className="material-symbols-outlined text-[15px]">logout</span>Quitter

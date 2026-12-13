@@ -19,7 +19,7 @@ class InscriptionSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ['username', 'email', 'password']
+        fields = ['username', 'email', 'password', 'first_name']  
 
     # create est appelée quand les données sont valides, pour enregistrer l'utilisateur
     def create(self, validated_data):
@@ -29,4 +29,5 @@ class InscriptionSerializer(serializers.ModelSerializer):
             username=validated_data['username'],
             email=validated_data.get('email', ''),
             password=validated_data['password'],
+            first_name=validated_data.get('first_name', ''),   # ajouté
         )

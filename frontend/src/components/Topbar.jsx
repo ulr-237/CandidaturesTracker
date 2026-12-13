@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
+import { supprimerTokens } from '../api/auth'
 
 export default function Topbar({ sidebarOpen, onToggleMenu, dark, onToggleTheme }) {
   // État local : le menu de l'utilisateur est-il ouvert ou fermé ?
@@ -95,6 +96,7 @@ export default function Topbar({ sidebarOpen, onToggleMenu, dark, onToggleTheme 
               <div className="my-1 border-t border-slate-100 dark:border-slate-700/80"></div>
               <Link
                 to="/connexion"
+                onClick={supprimerTokens}
                 className="flex items-center gap-2.5 px-4 py-2 text-xs text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
               >
                 <span className="material-symbols-outlined text-[17px]">logout</span>
