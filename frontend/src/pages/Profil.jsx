@@ -1,4 +1,6 @@
 import SectionCompetences from '../components/SectionCompetences'
+import SectionFormations from '../components/SectionFormations'
+import SectionExperiences from '../components/SectionExperiences'
 
 export default function Profil() {
   return (
@@ -8,8 +10,10 @@ export default function Profil() {
         Ces informations servent à rédiger tes lettres de motivation. Plus elles sont précises, meilleures seront les lettres.
       </p>
 
+      {/* Chaque section gère seule ses données et ses requêtes */}
       <SectionCompetences />
-      {/* Les sections Formations et Expériences viendront ici à l'étape suivante */}
+      <SectionFormations />
+      <SectionExperiences />
     </div>
   )
 }
