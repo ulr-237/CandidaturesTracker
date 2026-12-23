@@ -1,6 +1,6 @@
 from django.contrib.auth.models import User
 from rest_framework import serializers
-from .models import Candidature
+from .models import Candidature, Competence, Formation, Experience
 
 
 class CandidatureSerializer(serializers.ModelSerializer):
@@ -31,3 +31,20 @@ class InscriptionSerializer(serializers.ModelSerializer):
             password=validated_data['password'],
             first_name=validated_data.get('first_name', ''),   # ajouté
         )
+
+class CompetenceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Competence
+        exclude = ['utilisateur']  # le propriétaire est fixé par le serveur, pas par React
+
+
+class FormationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Formation
+        exclude = ['utilisateur']
+
+
+class ExperienceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Experience
+        exclude = ['utilisateur']

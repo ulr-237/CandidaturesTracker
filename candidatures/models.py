@@ -68,3 +68,63 @@ class Candidature(models.Model):
 
     def __str__(self):
         return f"{self.poste} chez {self.entreprise}"
+
+
+class Competence(models.Model):
+    CATEGORIES = [
+        ('technique', 'Technique'),
+        ('marketing', 'Marketing'),
+        ('outil', 'Outils'),
+        ('langue', 'Langue'),
+        ('autre', 'Autre'),
+    ]
+    NIVEAUX = [
+        ('debutant', 'Débutant'),
+        ('intermediaire', 'Intermédiaire'),
+        ('avance', 'Avancé'),
+    ]
+
+    # Le propriétaire. Ici pas de null=True : ces tables sont neuves, aucune ligne existante à gérer.
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='competences')
+    nom = models.CharField(max_length=100)
+    categorie = models.CharField(max_length=20, choices=CATEGORIES, default='technique')
+    niveau = models.CharField(max_length=20, choices=NIVEAUX, default='intermediaire')
+
+    class Meta:
+        # L'ordre par défaut quand on lit les compétences : par catégorie, puis par nom
+        ordering = ['categorie', 'nom']
+
+    def __str__(self):
+        return f"{self.nom} ({self.get_niveau_display()})"
+
+
+class Formation(models.Model):
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='formations')
+    intitule = models.CharField(max_length=150)
+    etablissement = models.CharField(max_length=150)
+    annee_debut = models.PositiveSmallIntegerField()
+    # Vide = formation en cours
+    annee_fin = models.PositiveSmallIntegerField(null=True, blank=True)
+    description = models.TextField(blank=True)
+
+    class Meta:
+        # Le signe moins inverse l'ordre : les plus récentes d'abord
+        ordering = ['-annee_debut']
+
+    def __str__(self):
+        return f"{self.intitule} - {self.etablissement}"
+
+
+class Experience(models.Model):
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='experiences')
+    poste = models.CharField(max_length=150)
+    entreprise = models.CharField(max_length=150)
+    annee_debut = models.PositiveSmallIntegerField()
+    annee_fin = models.PositiveSmallIntegerField(null=True, blank=True)
+    missions = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ['-annee_debut']
+
+    def __str__(self):
+        return f"{self.poste} chez {self.entreprise}"

@@ -5,6 +5,7 @@ import Candidatures from './pages/Candidatures'
 import FormulaireCandidature from './pages/FormulaireCandidature'
 import Connexion from './pages/Connexion'
 import Inscription from './pages/Inscription'
+import Profil from './pages/Profil'
 
 // Page provisoire pour les pages qui n'existent pas encore
 function Page({ titre }) {
@@ -28,7 +29,7 @@ export default function App() {
           <Route path="/candidatures/:id" element={<Page titre="Détail d'une candidature" />} />
           <Route path="/offres" element={<Page titre="Offres" />} />
           <Route path="/lettres" element={<Page titre="Lettres IA" />} />
-          <Route path="/profil" element={<Page titre="Mon profil" />} />
+          <Route path="/profil" element={<Profil />} />
           <Route path="/parametres" element={<Page titre="Paramètres" />} />
         </Route>
       </Route>
