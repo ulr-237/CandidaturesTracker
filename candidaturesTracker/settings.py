@@ -12,9 +12,19 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from datetime import timedelta
 from pathlib import Path
+import os
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Lit le fichier .env (à côté de manage.py) et met ses valeurs dans les "variables d'environnement"
+load_dotenv(BASE_DIR / '.env')
+
+# Réglages de l'IA. os.environ.get('NOM', 'défaut') lit une variable d'environnement
+# et utilise la valeur par défaut si elle n'existe pas.
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
+GEMINI_MODEL = os.environ.get('GEMINI_MODEL', 'gemini-3.7-flash')
 
 
 # Quick-start development settings - unsuitable for production
