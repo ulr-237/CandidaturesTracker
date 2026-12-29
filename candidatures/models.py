@@ -128,3 +128,26 @@ class Experience(models.Model):
 
     def __str__(self):
         return f"{self.poste} chez {self.entreprise}"
+
+
+class Lettre(models.Model):
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='lettres')
+    # La candidature concernée. null=True : une lettre peut ne concerner aucune
+    # candidature précise (par exemple une candidature spontanée).
+    candidature = models.ForeignKey(
+        Candidature, on_delete=models.CASCADE, related_name='lettres', null=True, blank=True
+    )
+    contenu = models.TextField()
+    date_creation = models.DateTimeField(auto_now_add=True)
+    # auto_now=True : cette date est mise à jour automatiquement à CHAQUE enregistrement
+    # (alors que auto_now_add=True ne remplit la date qu'à la création)
+    date_modification = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        # Les lettres modifiées le plus récemment d'abord
+        ordering = ['-date_modification']
+
+    def __str__(self):
+        if self.candidature:
+            return f"Lettre pour {self.candidature}"
+        return "Lettre (sans candidature)"

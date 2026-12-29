@@ -8,6 +8,7 @@ from candidatures.api import (
     FormationViewSet,
     ExperienceViewSet,
     InscriptionView,
+    LettreViewSet,
 )
 
 router = DefaultRouter()
@@ -15,6 +16,7 @@ router.register('candidatures', CandidatureViewSet, basename='candidature')
 router.register('competences', CompetenceViewSet, basename='competence')
 router.register('formations', FormationViewSet, basename='formation')
 router.register('experiences', ExperienceViewSet, basename='experience')
+router.register('lettres', LettreViewSet, basename='lettre')
 
 urlpatterns = [
     path('admin/', admin.site.urls),

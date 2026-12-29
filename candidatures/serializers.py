@@ -1,6 +1,7 @@
 from django.contrib.auth.models import User
 from rest_framework import serializers
 from .models import Candidature, Competence, Formation, Experience
+from .models import Candidature, Competence, Formation, Experience, Lettre
 
 
 class CandidatureSerializer(serializers.ModelSerializer):
@@ -48,3 +49,32 @@ class ExperienceSerializer(serializers.ModelSerializer):
     class Meta:
         model = Experience
         exclude = ['utilisateur']
+
+class LettreSerializer(serializers.ModelSerializer):
+    # Deux champs en lecture seule, ajoutés pour que la liste des lettres puisse
+    # afficher l'entreprise et le poste sans refaire une requête
+    entreprise = serializers.SerializerMethodField()
+    poste = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Lettre
+        exclude = ['utilisateur']
+
+    # Pour un SerializerMethodField nommé "entreprise", DRF appelle la méthode "get_entreprise"
+    def get_entreprise(self, lettre):
+        if lettre.candidature:
+            return lettre.candidature.entreprise
+        return ''
+
+    def get_poste(self, lettre):
+        if lettre.candidature:
+            return lettre.candidature.poste
+        return ''
+
+    # DRF appelle automatiquement "validate_<nom du champ>" pour vérifier ce champ.
+    # Sécurité : on refuse de rattacher une lettre à la candidature de QUELQU'UN D'AUTRE.
+    def validate_candidature(self, valeur):
+        utilisateur = self.context['request'].user
+        if valeur is not None and valeur.utilisateur != utilisateur:
+            raise serializers.ValidationError('Candidature introuvable.')
+        return valeur
